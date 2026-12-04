@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freigabe bei TikTok</title>
+<style>
+/* ===========================================================================
+   Design-Tokens für neutrale Workspace-Ausgaben
+   ---------------------------------------------------------------------------
+   Gilt für alles ohne eigene Marke: Entwicklungslogs, Berichte, Auswertungen,
+   Schaufenster. Markenausgaben nutzen weiter ihre CI-Skills (vida-world_ci,
+   anticoaching_ci, schweizer-partner_ci) — diese Datei tritt dort nicht an.
+
+   Drei Stufen nach dem üblichen Aufbau:
+     1. Grundwerte  --g-*   rohe Farben und Maße, nie direkt im Markup benutzen
+     2. Rollen      --f-*   was die Farbe tut, hier wird der Hell/Dunkel-Wechsel entschieden
+     3. Bausteine   in komponenten.css, greifen ausschließlich auf Rollen zu
+
+   Fassung vom 02.09.2026. Die Werte folgen den gelesenen Token-Dateien von
+   zwölf Dokumentationsseiten (Vercel Geist, Linear, shadcn, Radix, Primer,
+   Fumadocs, Tailwind, Raycast, Mintlify, Resend, Supabase, Stripe), Belege in
+   05_vorhaben/2026-09-02_html-basis-design/support/. Gemeinsamer Nenner:
+   1 px Rand, im Dunkeln Weiß mit 10 % Alpha, im Hellen Schwarz mit 5 bis 15 %;
+   Radien 6 bis 8 px für Bedienelemente, 8 bis 12 px für Karten; 16 px Text bei
+   1,5 bis 1,75; eine Akzentfarbe nur für Verweise und Fokus; kein Schatten an
+   Karten und Kästen.
+
+   Die Kategorienfarben sind mit dem Validator der dataviz-Skill geprüft, nicht
+   nach Augenmaß gewählt (13.08.2026):
+     vier Farben  bestehen ALLE Paare in hell und dunkel
+     sechs Farben bestehen die Standardprüfung benachbarter Paare in beiden Modi
+   Ab der fünften Reihe gehört deshalb eine zweite Unterscheidung dazu, also
+   Direktbeschriftung, Abstand oder Musterung. Ab der siebten Reihe wird
+   zusammengefasst statt eine Farbe erfunden.
+   =========================================================================== */
+
+:root {
+  /* --- 1. Grundwerte: Neutrale ------------------------------------------- */
+  /* Zehn Stufen wie bei Geist: 000 bis 300 sind Gründe und Flächen, 450 bis
+     600 gedämpfter Text, 700 bis 900 Tinte und dunkle Gründe. */
+  --g-tinte-000: #ffffff;
+  --g-tinte-100: #fafafa;
+  --g-tinte-200: #f0f0f0;
+  --g-tinte-300: #e5e5e5;
+  --g-tinte-450: #a1a1a1;
+  --g-tinte-500: #757575;
+  --g-tinte-600: #666666;
+  --g-tinte-700: #1c1c1c;
+  --g-tinte-800: #171717;
+  --g-tinte-900: #0a0a0a;
+
+  /* Ränder als Alpha, damit sie auf jeder Fläche gleich wirken. Hell Schwarz
+     bei 9 und 18 %, dunkel Weiß bei 10 und 20 %. */
+  --g-linie-hell:            rgb(0 0 0 / 0.09);
+  --g-linie-hell-kraeftig:   rgb(0 0 0 / 0.18);
+  --g-linie-dunkel:          rgb(255 255 255 / 0.10);
+  --g-linie-dunkel-kraeftig: rgb(255 255 255 / 0.20);
+
+  /* --- 1. Grundwerte: Akzent und Kategorien ------------------------------ */
+  /* Der Akzent trägt Verweise, Fokus und Balken, sonst nichts. Er ist nicht
+     die Kategorienfarbe 1, damit Datenreihen nicht wie Bedienelemente wirken. */
+  --g-akzent:      #0068d6;
+  --g-akzent-hell: #52a8ff;
+
+  --g-blau:    #4263EB;
+  --g-gruen:   #0CA678;
+  --g-orange:  #B76E00;
+  --g-pink:    #C2255C;
+  --g-violett: #7048E8;
+  --g-tuerkis: #1098AD;
+  --g-rot:     #D9480F;
+
+  /* Dunklere Schwestern für Text. Die Farben oben sind für Flächen geprüft, wo
+     3:1 genügt. Als Schriftfarbe verlangt WCAG AA 4,5:1, und Grün, Orange, Rot
+     und Türkis reißen das auf heller Fläche. Am 13.08.2026 gerechnet, jeweils
+     gegen --g-tinte-100 als härteren der beiden Gründe:
+       #087f5b 4,71   #a35f00 4,71   #c2410c 4,87   #0b7285 5,26
+     Blau, Pink und Violett bestehen schon in der Flächenfassung. */
+  --g-gruen-text:   #087f5b;
+  --g-orange-text:  #a35f00;
+  --g-rot-text:     #c2410c;
+  --g-tuerkis-text: #0b7285;
+
+  /* Hellere Schwestern für Flächen und für den Dunkelmodus. */
+  --g-blau-hell:    #7d95ff;
+  --g-gruen-hell:   #38d9a9;
+  --g-orange-hell:  #e8a33d;
+  --g-pink-hell:    #f06595;
+  --g-violett-hell: #9775fa;
+  --g-tuerkis-hell: #3bc9db;
+  --g-rot-hell:     #ff8a5c;
+
+  /* --- 1. Grundwerte: Maß -------------------------------------------------- */
+  --g-mass-1: 4px;
+  --g-mass-2: 8px;
+  --g-mass-3: 12px;
+  --g-mass-4: 16px;
+  --g-mass-5: 24px;
+  --g-mass-6: 32px;
+  --g-mass-7: 48px;
+  --g-mass-8: 64px;
+
+  /* Radienleiter 6 / 8 / 10: Bedienelemente, Kästen und Code, Karten. */
+  --g-rund-klein: 6px;
+  --g-rund:       8px;
+  --g-rund-gross: 10px;
+
+  /* Satzbreite der Hauptspalte. Die Referenzen liegen zwischen 600 und 780 px;
+     breit ist für Rasterseiten, schmal für reinen Fließtext. */
+  --g-satz:        720px;
+  --g-satz-breit:  1000px;
+  --g-satz-schmal: 640px;
+  --g-rand-breite: 200px;
+
+  /* --- 1. Grundwerte: Schrift ---------------------------------------------- */
+  /* Geist Sans und Geist Mono (OFL) kommen beim Bauen eingebettet in die Datei,
+     zusammen 50 KB als variable Latin-woff2. Mit --ohne-schrift greift der
+     Systemstapel, was im PDF je nach Rechner andere Umbrüche erzeugt. */
+  --g-schrift: "Geist", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --g-schrift-fest: "Geist Mono", "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+
+  --g-grad-1: 13px;    /* Beschriftungen, Tabellenköpfe, Fußnoten */
+  --g-grad-2: 14.5px;  /* Nebentext, Tabellen */
+  --g-grad-3: 16px;    /* Fließtext */
+  --g-grad-4: 18px;    /* Zwischenüberschrift */
+  --g-grad-5: 24px;    /* Abschnittsüberschrift */
+  --g-grad-6: 38px;    /* Titel */
+
+  --g-zeile-eng:  1.25;
+  --g-zeile:      1.6;
+  --g-zeile-weit: 1.75;
+
+  /* --- 2. Rollen: hell ----------------------------------------------------- */
+  --f-tinte:      var(--g-tinte-800);
+  --f-tinte-2:    var(--g-tinte-600);
+  --f-tinte-3:    var(--g-tinte-500);
+  --f-grund:      var(--g-tinte-000);
+  --f-flaeche:    var(--g-tinte-100);
+  --f-flaeche-2:  var(--g-tinte-200);
+  --f-linie:      var(--g-linie-hell);
+  --f-linie-kraeftig: var(--g-linie-hell-kraeftig);
+  --f-akzent:     var(--g-akzent);
+  --f-akzent-tinte: var(--g-tinte-000);
+  --f-leiste:     rgb(255 255 255 / 0.82);
+
+  /* Zustandsfarben in zwei Fassungen: die erste für Flächen, Punkte und
+     Randstreifen, die zweite für Schrift. Wer eine Zustandsfarbe auf Text legt,
+     nimmt --*-text, sonst reißt der Kontrast. */
+  --f-gut:      var(--g-gruen);
+  --f-hinweis:  var(--g-orange);
+  --f-ernst:    var(--g-rot);
+  --f-kritisch: var(--g-pink);
+
+  --f-gut-text:      var(--g-gruen-text);
+  --f-hinweis-text:  var(--g-orange-text);
+  --f-ernst-text:    var(--g-rot-text);
+  --f-kritisch-text: var(--g-pink);
+
+  /* Kategorienfarben in geprüfter Reihenfolge. Nie umsortieren und nie
+     im Kreis weiterzählen: Die Farbe gehört zur Sache, nicht zum Rang. */
+  --f-kat-1: var(--g-blau);
+  --f-kat-2: var(--g-gruen);
+  --f-kat-3: var(--g-orange);
+  --f-kat-4: var(--g-violett);
+  --f-kat-5: var(--g-tuerkis);
+  --f-kat-6: var(--g-rot);
+  /* Türkis ist die einzige Kategorienfarbe, die als Schrift auf heller Fläche
+     unter 4,5 zu 1 fällt (3,23). Für Text gilt deshalb die dunklere Fassung. */
+  --f-kat-5-text: var(--g-tuerkis-text);
+
+  /* Schatten nur an schwebenden Elementen wie Kurzhinweisen und Menüs. Karten
+     und Kästen tragen keinen, das ist bei allen zwölf Referenzen so. */
+  --f-schatten: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* --- 2. Rollen: dunkel ---------------------------------------------------- */
+/* Zwei Blöcke, damit beides greift: die Systemeinstellung und ein ausdrücklich
+   gesetztes data-theme. Ohne den :not()-Vorbehalt könnte der Umschalter auf
+   „hell" von der Systemeinstellung überstimmt werden. Flächen liegen im
+   Dunkeln über dem Grund, nicht darunter, wie bei Linear und shadcn. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --f-tinte:      #ededed;
+    --f-tinte-2:    var(--g-tinte-450);
+    --f-tinte-3:    #8b8b8b;
+    --f-grund:      var(--g-tinte-900);
+    --f-flaeche:    #111111;
+    --f-flaeche-2:  var(--g-tinte-700);
+    --f-linie:      var(--g-linie-dunkel);
+    --f-linie-kraeftig: var(--g-linie-dunkel-kraeftig);
+    --f-akzent:     var(--g-akzent-hell);
+    --f-akzent-tinte: var(--g-tinte-900);
+    --f-leiste:     rgb(10 10 10 / 0.82);
+
+    --f-gut:      var(--g-gruen-hell);
+    --f-hinweis:  var(--g-orange-hell);
+    --f-ernst:    var(--g-rot-hell);
+    --f-kritisch: var(--g-pink-hell);
+
+    /* Im Dunkeln tragen die hellen Fassungen schon 4,9 bis 9,2 zu 1 auf der
+       Fläche, eine eigene Textvariante braucht es dort nicht. */
+    --f-gut-text:      var(--g-gruen-hell);
+    --f-hinweis-text:  var(--g-orange-hell);
+    --f-ernst-text:    var(--g-rot-hell);
+    --f-kritisch-text: var(--g-pink-hell);
+
+    --f-kat-1: var(--g-blau-hell);
+    --f-kat-2: var(--g-gruen-hell);
+    --f-kat-3: var(--g-orange-hell);
+    --f-kat-4: var(--g-violett-hell);
+    --f-kat-5: var(--g-tuerkis-hell);
+    --f-kat-6: var(--g-rot-hell);
+    --f-kat-5-text: var(--g-tuerkis-hell);
+
+    --f-schatten: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  --f-tinte:      #ededed;
+  --f-tinte-2:    var(--g-tinte-450);
+  --f-tinte-3:    #8b8b8b;
+  --f-grund:      var(--g-tinte-900);
+  --f-flaeche:    #111111;
+  --f-flaeche-2:  var(--g-tinte-700);
+  --f-linie:      var(--g-linie-dunkel);
+  --f-linie-kraeftig: var(--g-linie-dunkel-kraeftig);
+  --f-akzent:     var(--g-akzent-hell);
+  --f-akzent-tinte: var(--g-tinte-900);
+  --f-leiste:     rgb(10 10 10 / 0.82);
+
+  --f-gut:      var(--g-gruen-hell);
+  --f-hinweis:  var(--g-orange-hell);
+  --f-ernst:    var(--g-rot-hell);
+  --f-kritisch: var(--g-pink-hell);
+
+  --f-gut-text:      var(--g-gruen-hell);
+  --f-hinweis-text:  var(--g-orange-hell);
+  --f-ernst-text:    var(--g-rot-hell);
+  --f-kritisch-text: var(--g-pink-hell);
+
+  --f-kat-1: var(--g-blau-hell);
+  --f-kat-2: var(--g-gruen-hell);
+  --f-kat-3: var(--g-orange-hell);
+  --f-kat-4: var(--g-violett-hell);
+  --f-kat-5: var(--g-tuerkis-hell);
+  --f-kat-6: var(--g-rot-hell);
+  --f-kat-5-text: var(--g-tuerkis-hell);
+
+  --f-schatten: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.5);
+}
+
+/* Im Druck gilt immer die helle Fassung. Ein dunkler Grund frisst Toner, und
+   Alpha-Ränder werden zu festen Grautönen, weil Playwright sie sonst je nach
+   Untergrund verschieden dunkel rastert. */
+@media print {
+  :root, :root[data-theme="dark"] {
+    --f-tinte: #000;
+    --f-tinte-2: #333;
+    --f-tinte-3: #666;
+    --f-grund: #fff;
+    --f-flaeche: #f4f4f4;
+    --f-flaeche-2: #e6e6e6;
+    --f-linie: #d4d4d4;
+    --f-linie-kraeftig: #a3a3a3;
+    --f-akzent: var(--g-akzent);
+    --f-akzent-tinte: #fff;
+    --f-gut: var(--g-gruen);
+    --f-hinweis: var(--g-orange);
+    --f-ernst: var(--g-rot);
+    --f-kritisch: var(--g-pink);
+    --f-gut-text: var(--g-gruen-text);
+    --f-hinweis-text: var(--g-orange-text);
+    --f-ernst-text: var(--g-rot-text);
+    --f-kritisch-text: var(--g-pink);
+    --f-kat-1: var(--g-blau);
+    --f-kat-2: var(--g-gruen);
+    --f-kat-3: var(--g-orange);
+    --f-kat-4: var(--g-violett);
+    --f-kat-5: var(--g-tuerkis);
+    --f-kat-6: var(--g-rot);
+    --f-kat-5-text: var(--g-tuerkis-text);
+    --f-schatten: none;
+  }
+}
+
+/* ===========================================================================
+   Grundlayout, Typografie und Druckregeln
+   ---------------------------------------------------------------------------
+   Setzt auf tokens.css auf und greift nur auf Rollen (--f-*) und Maße (--g-*)
+   zu, nie auf Grundfarben. Wer eine Farbe ändern will, ändert sie in tokens.css.
+
+   Fassung vom 02.09.2026. Drei Layoutteile, alle freiwillig und vom Bauskript
+   gesetzt: die Kopfleiste (.leiste, Schalter --leiste), die Hauptspalte (main)
+   und das Verzeichnis am rechten Rand (.rand, Schalter --verzeichnis). Ohne
+   Verzeichnis steht main allein und zentriert.
+
+   Der Druckteil unten ersetzt das, was am 13.08.2026 in 322 Dateien einzeln
+   von Hand stand.
+   =========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--f-grund);
+  scroll-padding-top: 72px;
+}
+
+body {
+  margin: 0;
+  background: var(--f-grund);
+  color: var(--f-tinte);
+  font-family: var(--g-schrift);
+  font-size: var(--g-grad-3);
+  line-height: var(--g-zeile);
+  -webkit-font-smoothing: antialiased;
+  --satz: var(--g-satz);
+}
+body.breit  { --satz: var(--g-satz-breit); }
+body.schmal { --satz: var(--g-satz-schmal); }
+
+:focus-visible { outline: 2px solid var(--f-akzent); outline-offset: 2px; }
+
+/* --- Hauptspalte ---------------------------------------------------------- */
+/* Ohne Verzeichnis: eine zentrierte Spalte. Mit Verzeichnis liegt main im
+   Raster .seite, das Bauskript setzt beides. */
+main {
+  max-width: var(--satz);
+  margin: 0 auto;
+  padding: var(--g-mass-7) var(--g-mass-5) 96px;
+  min-width: 0;
+}
+.seite {
+  max-width: calc(var(--satz) + var(--g-rand-breite) + 72px + 2 * var(--g-mass-5));
+  margin: 0 auto;
+  padding: var(--g-mass-7) var(--g-mass-5) 96px;
+  display: grid;
+  grid-template-columns: minmax(0, var(--satz)) var(--g-rand-breite);
+  gap: 72px;
+  justify-content: center;
+  align-items: start;
+}
+.seite > main { max-width: none; margin: 0; padding: 0; }
+
+/* --- Kopfleiste ----------------------------------------------------------- */
+.leiste {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--f-leiste);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--f-linie);
+}
+.leiste-innen {
+  max-width: 1120px; margin: 0 auto; padding: 0 var(--g-mass-5); height: 52px;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--g-mass-4);
+}
+.leiste-titel { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; }
+.leiste-art { color: var(--f-tinte-3); flex: none; }
+.leiste-trenner { color: var(--f-linie-kraeftig); flex: none; }
+.leiste-name { font-weight: 500; color: var(--f-tinte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leiste-rechts { display: flex; align-items: center; gap: 14px; flex: none; }
+.leiste-stand { font-size: var(--g-grad-1); color: var(--f-tinte-3); font-variant-numeric: tabular-nums; }
+
+/* --- Verzeichnis am rechten Rand ------------------------------------------ */
+/* Beim Bauen aus den h2 erzeugt. Ohne Skript eine gewöhnliche Linkliste, mit
+   Skript wird der sichtbare Abschnitt markiert. */
+.rand { position: sticky; top: 84px; font-size: 13.5px; }
+.rand-titel { font-size: 12.5px; font-weight: 500; color: var(--f-tinte-3); margin: 0 0 var(--g-mass-2); }
+.rand ol { list-style: none; margin: 0; padding: 0; }
+.rand li { margin: 0; }
+.rand a {
+  display: block; padding: 5px 0 5px var(--g-mass-3); color: var(--f-tinte-2); text-decoration: none;
+  border-left: 1px solid var(--f-linie); transition: color .15s, border-color .15s;
+}
+.rand a:hover { color: var(--f-tinte); }
+.rand a.aktiv { color: var(--f-tinte); border-left-color: var(--f-tinte); }
+@media (max-width: 980px) {
+  .seite { grid-template-columns: minmax(0, 1fr); }
+  .rand { display: none; }
+}
+
+/* --- Kopf der Hauptspalte ------------------------------------------------- */
+/* .rubrik ist freiwillig: zwei Spans, Art und Stand. Mit Kopfleiste zeigt die
+   Hauptspalte nur die Art, der Stand steht dann oben rechts; im Druck und ohne
+   Leiste erscheinen beide. */
+.rubrik {
+  font-size: 13.5px; font-weight: 500; color: var(--f-tinte-3);
+  margin: 0 0 10px; display: flex; gap: var(--g-mass-4); flex-wrap: wrap;
+}
+body.mit-leiste .rubrik span + span { display: none; }
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  line-height: var(--g-zeile-eng);
+  text-wrap: balance;
+}
+h1 { font-size: var(--g-grad-6); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 var(--g-mass-3); }
+h2 { font-size: var(--g-grad-5); letter-spacing: -0.015em; margin: 56px 0 14px; }
+h3 { font-size: var(--g-grad-4); line-height: 1.3; margin: var(--g-mass-6) 0 var(--g-mass-2); }
+h4 { font-size: 15.5px; margin: var(--g-mass-5) 0 6px; }
+
+/* Die Herkunftszeile unter dem Titel: gedämpft, eine Stufe größer als der
+   Text, mit Haarlinie als Abschluss des Kopfes. */
+.stand {
+  font-size: 17px; line-height: 1.5; color: var(--f-tinte-2);
+  margin: 0 0 var(--g-mass-6); padding-bottom: 28px; border-bottom: 1px solid var(--f-linie);
+}
+.stand code { font-size: 0.85em; }
+
+/* --- Text ----------------------------------------------------------------- */
+p { margin: 0 0 var(--g-mass-4); }
+p:last-child { margin-bottom: 0; }
+
+/* Verweise in Textfarbe mit gedämpftem Unterstrich, wie bei Vercel und
+   Resend. Der Akzent bleibt dem Fokus und dem Verzeichnis vorbehalten. */
+a {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px;
+  text-underline-offset: 3px; text-decoration-color: var(--f-linie-kraeftig);
+  transition: text-decoration-color .15s;
+}
+a:hover { text-decoration-color: var(--f-tinte); }
+
+strong, b { font-weight: 600; }
+
+ul, ol { margin: 0 0 var(--g-mass-4); padding-left: 22px; }
+li { margin-bottom: var(--g-mass-1); }
+li:last-child { margin-bottom: 0; }
+li::marker { color: var(--f-tinte-3); }
+
+hr { border: 0; border-top: 1px solid var(--f-linie); margin: 40px 0; }
+
+/* --- Feste Breite --------------------------------------------------------- */
+code, kbd, samp {
+  font-family: var(--g-schrift-fest);
+  font-size: 0.86em;
+  background: var(--f-flaeche);
+  border: 1px solid var(--f-linie);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+pre {
+  font-family: var(--g-schrift-fest);
+  font-size: var(--g-grad-1);
+  line-height: 1.6;
+  background: var(--f-flaeche);
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund);
+  padding: 14px var(--g-mass-4);
+  overflow-x: auto;
+  margin: 0 0 20px;
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* --- Tabellen ------------------------------------------------------------- */
+/* Ein Rahmen mit Radius um die Tabelle, der Kopf auf Fläche, Zeilenlinien
+   statt Gitter. Der Rahmen mit overflow-x hält breite Tabellen im Zaum. */
+.tabelle-rahmen { border: 1px solid var(--f-linie); border-radius: var(--g-rund); overflow-x: auto; margin: 0 0 var(--g-mass-5); }
+.tabelle-rahmen > table { margin: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--g-grad-2);
+  margin: 0 0 var(--g-mass-5);
+}
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; }
+th {
+  font-size: var(--g-grad-1);
+  font-weight: 500;
+  color: var(--f-tinte-2);
+  background: var(--f-flaeche);
+  border-bottom: 1px solid var(--f-linie);
+}
+td { border-bottom: 1px solid var(--f-linie); }
+.tabelle-rahmen tbody tr:last-child td { border-bottom: 0; }
+td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Bilder und Figuren --------------------------------------------------- */
+img, svg, video { max-width: 100%; height: auto; }
+figure { margin: var(--g-mass-5) 0; }
+figcaption { font-size: 13.5px; color: var(--f-tinte-3); margin-top: var(--g-mass-2); }
+
+/* --- Druck ---------------------------------------------------------------- */
+@page {
+  size: A4;
+  margin: 18mm 16mm;
+}
+
+@media print {
+  body { font-size: 10.5pt; line-height: 1.45; }
+  main, .seite { max-width: none; padding: 0; display: block; }
+  .leiste, .rand { display: none; }
+  body.mit-leiste .rubrik span + span { display: inline; }
+
+  /* Eine Überschrift allein am Seitenende ist eine verlorene Zeile. */
+  h1, h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+  h2 { margin-top: var(--g-mass-5); }
+
+  /* Eine einzelne Zeile eines Absatzes auf der Folgeseite ebenso. orphans und widows reichen dafür nicht:
+     Chromium hält orphans strikt ein und gibt dafür widows auf. Ein Absatz mit vier Zeilen stand so mit drei
+     Zeilen auf der einen Seite und einer auf der nächsten, einer mit fünf mit drei und zwei (gemessen am
+     22.10.2026 mit render_pdf.js). Absätze und einfache Listenpunkte bleiben deshalb ganz. Der Preis ist eine
+     Lücke am Seitenende, höchstens so hoch wie der verschobene Absatz. Ein Absatz, der höher ist als eine Seite,
+     beginnt auf einer neuen Seite und wird erst dort geteilt. Listenpunkte mit Unterliste bleiben teilbar, sonst
+     wanderte die ganze Unterliste mit. Zwei Regeln, damit ein Browser ohne :has() wenigstens die erste behält. */
+  p, li { orphans: 3; widows: 3; }
+  p { break-inside: avoid; }
+  li:not(:has(ul, ol)) { break-inside: avoid; }
+  /* Ein Satz, der eine Liste einleitet, bleibt bei ihrem ersten Punkt. Im Omniverse-Bericht vom
+     31.10.2026 standen Überschrift und Einleitung der Quellen allein am Fuß von Seite 16, die
+     Liste begann erst auf Seite 17. */
+  p:has(+ ul, + ol) { break-after: avoid; }
+
+  figure, pre, blockquote { page-break-inside: avoid; break-inside: avoid; }
+
+  /* Tabellen brechen zwischen ihren Zeilen. Als Ganzes zusammengehalten sprang eine Tabelle, die
+     nicht mehr auf die Seite passte, komplett auf die nächste und ließ die vorige halb leer. Im
+     PDF des Omniverse-Berichts geschah das am 31.10.2026 viermal auf 22 Seiten, zweimal bei
+     Tabellen, die länger waren als eine Seite und danach ohnehin brachen. Der Kopf wiederholt
+     sich auf jeder Seite. Kopf und die ersten beiden Zeilen bleiben zusammen, ebenso die letzten
+     beiden, damit keine Zeile allein steht. Tabellen mit bis zu drei Zeilen bleiben so ganz. */
+  table { page-break-inside: auto; break-inside: auto; }
+  thead { display: table-header-group; }
+  /* Eine Zeile selbst bleibt ganz. Am 31.10.2026 stand im selben PDF eine Zeile halb auf
+     Seite 16 und halb auf Seite 17. */
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  tbody > tr:nth-child(-n+2), tbody > tr:last-child { page-break-before: avoid; break-before: avoid; }
+
+  /* Ziele von Verweisen ausschreiben, sonst führt der Verweis auf Papier
+     ins Leere. Anker und Skriptaufrufe bleiben außen vor. */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    color: var(--f-tinte-3);
+    word-break: break-all;
+  }
+
+  .nicht-drucken { display: none !important; }
+  .seitenumbruch-vor { page-break-before: always; break-before: page; }
+
+  /* Hintergrundflächen kommen im Druck oft nicht mit. Wo die Fläche die
+     Aussage trägt, wird sie erzwungen. */
+  .kachel, .kacheln, .kasten, .kurzfassung, th, .marke, pre, code { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* --- Bewegung ------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===========================================================================
+   Bausteine für Workspace-Ausgaben
+   ---------------------------------------------------------------------------
+   Jeder Baustein hier ersetzt etwas, das bisher je Datei neu geschrieben wurde.
+   Der Zeitstrahl mit den fünf Marken folgt der Vorgabe aus
+   .claude/rules/01-ausgaben.md und wird nicht abgewandelt: Ohne die Marke
+   „Verworfen" entsteht eine Erfolgsdokumentation.
+
+   Fassung vom 02.09.2026. Drei Regeln aus der Referenzrecherche gelten für
+   alle Bausteine: Ränder sind 1 px in Alpha, Karten und Kästen tragen keinen
+   Schatten, und kein Kasten trägt einen dicken farbigen Randstreifen. Der
+   Streifen gilt in den Merkmalskatalogen (impeccable.style/slop) als das
+   erkennbarste Zeichen für generiertes Design; Zustände zeigen sich hier über
+   getönte Fläche, Rand gleicher Farbe und das Zeichen vor dem Titel.
+
+   Alle Bausteine greifen ausschließlich auf Rollen (--f-*) zu.
+   =========================================================================== */
+
+/* --- Kurzfassung ---------------------------------------------------------- */
+/* Zwei Sätze oben, die den Rest entbehrlich machen, wenn die Zeit fehlt.
+   Ein neutraler Kasten wie der Hinweiskasten bei Linear: Fläche, Haarlinie. */
+.kurzfassung {
+  background: var(--f-flaeche);
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund);
+  padding: var(--g-mass-4) 20px;
+  margin: 0 0 var(--g-mass-6);
+  font-size: 15.5px;
+  line-height: var(--g-zeile);
+}
+
+/* --- Kennzahlen ----------------------------------------------------------- */
+/* Keine Referenz kennt Kennzahl-Kacheln, belegt sind allein Tabellenziffern.
+   Deshalb ein Raster mit geteilten Haarlinien statt einzelner Kärtchen: der
+   Zwischenraum von 1 px trägt die Linienfarbe. */
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1px;
+  background: var(--f-linie);
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund);
+  overflow: hidden;
+  margin: 20px 0 var(--g-mass-6);
+}
+.kachel { background: var(--f-grund); padding: var(--g-mass-4) 18px 14px; }
+.kachel .zahl {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.kachel .was {
+  display: block;
+  font-size: var(--g-grad-1);
+  line-height: 1.4;
+  color: var(--f-tinte-2);
+  margin-top: 6px;
+}
+/* Richtungsangabe nur mit Zeichen, nie mit Farbe allein. */
+.kachel .trend { font-size: 12px; font-weight: 500; margin-left: 6px; }
+.kachel .trend.hoch::before { content: "▲ "; }
+.kachel .trend.runter::before { content: "▼ "; }
+.kachel .trend.hoch { color: var(--f-gut-text); }
+.kachel .trend.runter { color: var(--f-ernst-text); }
+
+/* --- Zeitstrahl ----------------------------------------------------------- */
+.strahl { list-style: none; padding: 0; margin: 20px 0 0; }
+.strahl > li {
+  position: relative;
+  padding: 0 0 26px 28px;
+  border-left: 1px solid var(--f-linie);
+  margin: 0;
+}
+.strahl > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.strahl > li::before {
+  content: "";
+  position: absolute;
+  left: -4.5px;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--f-tinte-3);
+  box-shadow: 0 0 0 3px var(--f-grund);
+}
+.strahl h3 { display: inline; font-size: 15.5px; font-weight: 600; margin: 0; }
+.strahl p { margin: 5px 0 0; font-size: var(--g-grad-2); color: var(--f-tinte-2); }
+
+/* Marken als kleine Pillen mit Haarlinie, das Wort in Zustandsfarbe. Kein
+   Versalsatz: Die Farbe ist Beiwerk, das Wort trägt. */
+.marke {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  padding: 1px 7px;
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund-klein);
+  background: var(--f-flaeche);
+  color: var(--f-tinte-2);
+  margin-right: var(--g-mass-2);
+  vertical-align: 2px;
+}
+
+/* Die fünf Marken aus 01-ausgaben.md. */
+.strahl > li.frage::before       { background: var(--f-kat-4); }
+.strahl > li.gemessen::before    { background: var(--f-kat-5); }
+.strahl > li.entschieden::before { background: var(--f-gut); }
+.strahl > li.verworfen::before   { background: var(--f-ernst); }
+.strahl > li.offen::before       { background: var(--f-hinweis); }
+
+li.frage .marke       { color: var(--f-kat-4); }
+li.gemessen .marke    { color: var(--f-kat-5-text); }
+li.entschieden .marke { color: var(--f-gut-text); }
+li.verworfen .marke   { color: var(--f-ernst-text); }
+li.offen .marke       { color: var(--f-hinweis-text); }
+
+/* --- Karten --------------------------------------------------------------- */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--g-mass-4);
+  margin: 20px 0 28px;
+}
+.raster.eng { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--g-mass-3); }
+.raster > .kasten { margin: 0; }
+.karte {
+  margin: 0;
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund-gross);
+  background: var(--f-grund);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .15s;
+}
+.karte:hover { border-color: var(--f-linie-kraeftig); }
+/* Grid statt Flex für die Bühne: Ein SVG mit height:auto fällt im Flex-Kind
+   auf null Höhe zusammen und wird unsichtbar. Am 13.08.2026 so passiert. */
+.karte .buehne {
+  background: var(--f-flaeche);
+  padding: var(--g-mass-4);
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border-bottom: 1px solid var(--f-linie);
+}
+.karte .buehne img { max-width: 100%; max-height: 300px; width: auto; display: block; }
+.karte .inhalt { padding: 14px var(--g-mass-4) var(--g-mass-4); }
+.karte .kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--g-mass-2); }
+.karte .kopf strong { font-size: 15px; font-weight: 600; }
+.karte .kopf .marke { margin: 0; vertical-align: 0; }
+.karte p { font-size: 14px; line-height: 1.55; color: var(--f-tinte-2); margin: 6px 0 0; }
+.karte .fuss {
+  display: flex;
+  gap: 14px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--f-tinte-3);
+  border-top: 1px solid var(--f-linie);
+  margin-top: var(--g-mass-3);
+  padding-top: 10px;
+}
+.karte.breit { grid-column: span 2; }
+@media (max-width: 740px) { .karte.breit { grid-column: span 1; } }
+
+/* --- Kästen --------------------------------------------------------------- */
+/* Getönte Fläche mit Rand gleicher Farbe, wie Raycast, Radix, Linear und
+   Primer es halten. Das Zeichen vor dem Titel trägt die Bedeutung mit, damit
+   sie nicht allein an der Farbe hängt. */
+.kasten {
+  background: var(--f-flaeche);
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund);
+  padding: var(--g-mass-3) var(--g-mass-4);
+  margin: var(--g-mass-4) 0;
+}
+.kasten > .titel { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+.kasten > .titel::before { margin-right: 6px; }
+.kasten p { font-size: var(--g-grad-2); }
+.kasten p:last-child { margin-bottom: 0; }
+.kasten.hinweis { background: color-mix(in srgb, var(--f-akzent) 7%, var(--f-grund)); border-color: color-mix(in srgb, var(--f-akzent) 28%, var(--f-linie)); }
+.kasten.hinweis > .titel { color: var(--f-akzent); }
+.kasten.hinweis > .titel::before { content: "ℹ"; }
+.kasten.gut { background: color-mix(in srgb, var(--f-gut) 8%, var(--f-grund)); border-color: color-mix(in srgb, var(--f-gut) 30%, var(--f-linie)); }
+.kasten.gut > .titel { color: var(--f-gut-text); }
+.kasten.gut > .titel::before { content: "✓"; }
+.kasten.warnung { background: color-mix(in srgb, var(--f-hinweis) 9%, var(--f-grund)); border-color: color-mix(in srgb, var(--f-hinweis) 32%, var(--f-linie)); }
+.kasten.warnung > .titel { color: var(--f-hinweis-text); }
+.kasten.warnung > .titel::before { content: "⚠"; }
+.kasten.ernst { background: color-mix(in srgb, var(--f-ernst) 7%, var(--f-grund)); border-color: color-mix(in srgb, var(--f-ernst) 30%, var(--f-linie)); }
+.kasten.ernst > .titel { color: var(--f-ernst-text); }
+.kasten.ernst > .titel::before { content: "✕"; }
+
+/* --- Zustandsanzeige ------------------------------------------------------ */
+/* Punkt plus Wort. Der Punkt allein wäre für Farbenblinde nichts. */
+.zustand { display: inline-flex; align-items: center; gap: 7px; font-size: var(--g-grad-2); }
+.zustand::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--f-tinte-3); flex: none; }
+.zustand.gut::before      { background: var(--f-gut); }
+.zustand.warnung::before  { background: var(--f-hinweis); }
+.zustand.ernst::before    { background: var(--f-ernst); }
+.zustand.kritisch::before { background: var(--f-kritisch); }
+
+/* --- Balken --------------------------------------------------------------- */
+.balken {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--f-flaeche-2);
+  overflow: hidden;
+  margin: 8px 0;
+}
+.balken > span { display: block; height: 100%; background: var(--f-akzent); border-radius: 3px; }
+
+/* --- Fußzeile ------------------------------------------------------------- */
+.fusszeile {
+  margin-top: var(--g-mass-8);
+  padding-top: var(--g-mass-4);
+  border-top: 1px solid var(--f-linie);
+  font-size: var(--g-grad-1);
+  line-height: 1.6;
+  color: var(--f-tinte-3);
+}
+.fusszeile code { background: none; border: 0; padding: 0; }
+
+/* --- Umschalter hell/dunkel ----------------------------------------------- */
+/* Ein quadratischer Knopf mit Sonne oder Mond. In der Kopfleiste steht er
+   rechts, ohne Leiste schwebt er oben rechts. Beide Zeichen liegen im Knopf,
+   das CSS zeigt das jeweils passende, damit kein Skript Icons tauschen muss.
+   Der Knopf trägt hidden, bis sein Skript ihn einblendet: Ohne Skript gäbe er
+   Bedienbarkeit vor, die er nicht hat. */
+.thema-schalter {
+  width: 32px; height: 32px;
+  display: inline-grid; place-items: center;
+  background: var(--f-grund);
+  color: var(--f-tinte-2);
+  border: 1px solid var(--f-linie);
+  border-radius: var(--g-rund-klein);
+  padding: 0;
+  font-size: 15px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.thema-schalter:hover { color: var(--f-tinte); border-color: var(--f-linie-kraeftig); }
+.thema-schalter[hidden] { display: none; }
+.thema-schalter.schwebend { position: fixed; top: var(--g-mass-3); right: var(--g-mass-3); z-index: 10; box-shadow: var(--f-schatten); }
+.thema-schalter .sonne { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .thema-schalter .sonne { display: block; }
+  :root:not([data-theme="light"]) .thema-schalter .mond { display: none; }
+}
+:root[data-theme="dark"] .thema-schalter .sonne { display: block; }
+:root[data-theme="dark"] .thema-schalter .mond { display: none; }
+@media print { .thema-schalter { display: none; } }
+
+/* --- Icons ---------------------------------------------------------------- */
+.icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.icon.gross { width: 1.4em; height: 1.4em; }
+
+</style>
+</head>
+<body class="schmal">
+
+<main>
+<p class="rubrik"><span>GreenHouse Planer</span><span>Rücksprung von TikTok</span></p>
+<h1>Freigabe bei TikTok</h1>
+<p id="stand">Diese Seite nimmt die Adresse entgegen, mit der TikTok nach der Freigabe zurückkehrt. Ohne JavaScript steht der Code oben in der Adresszeile.</p>
+<p><button id="kopieren" type="button" hidden>Adresse kopieren</button></p>
+<p>Danach binnen zehn Minuten <code>tiktok_einrichten.ps1 -Code</code> starten, Schritt E5 der Anleitung zur Ausspielung. Die Seite schickt nichts weiter, die Adresse geht nur in die Zwischenablage.</p>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const stand = document.getElementById('stand');
+  const knopf = document.getElementById('kopieren');
+  if (q.get('error')) {
+    stand.textContent = 'TikTok meldet: ' + (q.get('error_description') || q.get('error'));
+    return;
+  }
+  if (!(q.get('auth_code') || q.get('code'))) {
+    stand.textContent = 'In der Adresse steht kein Code. Diese Seite ist nur der Rücksprung nach der Freigabe bei TikTok.';
+    return;
+  }
+  stand.textContent = 'TikTok hat die Freigabe erteilt. Der Code steht in der Adresse dieser Seite.';
+  knopf.hidden = false;
+  knopf.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      knopf.textContent = 'Kopiert';
+    } catch (e) {
+      stand.textContent = 'Kopieren ging nicht. Bitte die Adresse oben im Browser markieren und kopieren.';
+    }
+  });
+})();
+</script>
+
+</main>
+
+</body>
+</html>
